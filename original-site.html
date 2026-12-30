@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA | The future of shopping</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Unbounded:wght@300;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05070d;color:#e8edf5;font:16px/1.6 Manrope,sans-serif}
+h1,h2,h3,.logo{font-family:Unbounded,sans-serif;line-height:1.15;margin:0 0 16px}h1{font-size:clamp(2rem,6vw,5rem)}h2{font-size:clamp(1.5rem,4vw,3rem);font-weight:300}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;gap:16px;justify-content:space-between;align-items:center;padding:12px 5vw;background:#05070dcc;backdrop-filter:blur(10px)}.logo{margin:0;letter-spacing:.2em}
+button,select,input,.btn{font:inherit;color:inherit;background:#121a2b;border:1px solid #33415e;border-radius:4px;padding:9px 14px;cursor:pointer;text-decoration:none}.go{background:#2f6bff;border-color:#2f6bff}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#story section{position:relative;min-height:110vh;display:flex;flex-direction:column;justify-content:center;padding:80px 5vw;max-width:640px;pointer-events:none;text-shadow:0 2px 20px #000}#story .btn,#story button{pointer-events:auto}
+main{position:relative;background:#05070d;padding:90px 5vw}.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}[aria-pressed=true]{background:#e8edf5;color:#05070d}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 18px}article img{width:100%;height:230px;object-fit:contain;background:#fff;border-radius:4px;padding:16px;cursor:pointer}article h3{font-size:1rem;margin:12px 0 4px}
+dialog{background:#0b101c;color:inherit;border:1px solid #33415e;border-radius:8px;width:min(720px,94vw);max-height:90vh}dialog::backdrop{background:#000b}dialog img,#view{width:100%;height:320px;object-fit:contain;background:#fff}#view{background:#05070d;touch-action:none}
+footer{margin-top:80px;color:#9aa6bd}@media(max-width:700px){#story section{justify-content:flex-end;padding-bottom:48px}}
+</style></head><body>
+<header><a class="logo" href="#top" style="color:inherit;text-decoration:none">NEXORA</a><span><a class="btn" href="#shop">Shop</a> <button onclick="list('wish')">Wishlist <b id="wn"></b></button> <button onclick="list('cart')">Cart <b id="cn"></b></button></span></header>
+<canvas id="stage" aria-label="Interactive 3D products. Drag to rotate."></canvas>
+<div id="story">
+<section id="top"><h1>DISCOVER THE NEXT DIMENSION.</h1><p>Technology, lifestyle and innovation — brought together in one extraordinary shopping experience.</p><p><a class="btn go" href="#shop">Explore products</a> <a class="btn" href="#spot">Discover what’s new</a></p></section>
+<section id="spot"><h2>Sound, in focus</h2><p>Drag to turn the headphones. Keep scrolling to open them up.</p><p><button onclick="view3d('headphones')">Explore in 3D</button></p></section>
+<section id="reveal"><h2>Every layer has a job</h2><p>The headband holds the fit. The cups shape the sound. Soft cushions seal out noise. Drivers turn signal into music.</p></section>
+<section><h2>Back together</h2><p>One balanced object, ready to wear.</p><p><a class="btn go" href="#shop">Shop the collection</a></p></section>
+</div>
+<main id="shop"><h2>The showroom</h2>
+<div class="row" id="cats"></div>
+<div class="row"><input id="q" type="search" placeholder="Search products" aria-label="Search products"><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></div>
+<div id="grid"></div>
+<footer>NEXORA demo storefront. Prices are sample values and payments are not connected.</footer></main>
+<dialog id="d"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),P=[
+['realme C21Y',129,'Smartphones','smartphone-1.webp','smartphone-2.webp','phone'],
+['Red wireless headphones',89,'Audio','headphone.png','headphone2.png','headphones'],
+['Lenovo laptop',549,'Computers','laptop-1.webp','laptop-2.webp'],
+['Blue analogue watch',39,'Watches','watch-1.webp','watch-2.webp','watch'],
+['Canon EOS 3000D',429,'Cameras','camera-1.webp','camera-2.webp','camera'],
+['Samsung double-door fridge',379,'Home','fridge-1.webp','fridge-2.webp'],
+['Dell wired mouse',9,'Computers','mouse-1.webp','mouse-2.webp'],
+['Smart television',299,'Electronics','tv-01.webp','tv-02.webp'],
+['Tan crossbody bag',49,'Fashion','bag.jpg','bag.jpg']];
+const load=k=>{try{return JSON.parse(localStorage[k])}catch{return{}}};
+const S={cart:load('cart'),wish:load('wish')};let cat='All';
+function save(){for(const k in S)try{localStorage[k]=JSON.stringify(S[k])}catch{}$('#cn').textContent=Object.values(S.cart).reduce((a,b)=>a+b,0)||'';$('#wn').textContent=Object.keys(S.wish).length||''}
+function add(i){S.cart[i]=(S.cart[i]||0)+1;save()}
+function wish(i){S.wish[i]?delete S.wish[i]:S.wish[i]=1;save()}
+function draw(){const q=$('#q').value.toLowerCase(),s=+$('#sort').value;
+let l=P.map((p,i)=>i).filter(i=>(cat=='All'||P[i][2]==cat)&&(P[i][0]+P[i][2]).toLowerCase().includes(q));if(s)l.sort((a,b)=>s*(P[a][1]-P[b][1]));
+$('#grid').innerHTML=l.map(i=>`<article><img src="images/${P[i][3]}" alt="${P[i][0]}" onclick="open_(${i})"><h3>${P[i][0]}</h3><p>$${P[i][1]}</p><button class="go" onclick="add(${i})">Add to cart</button> <button onclick="open_(${i})">Details</button></article>`).join('')||'<p>No products match. Try another word or category.</p>'}
+$('#cats').innerHTML=['All',...new Set(P.map(p=>p[2]))].map(c=>`<button aria-pressed="${c=='All'}">${c}</button>`).join('');
+$('#cats').onclick=e=>{if(e.target.tagName!='BUTTON')return;cat=e.target.textContent;for(const b of $('#cats').children)b.ariaPressed=b==e.target;draw()};
+$('#q').oninput=$('#sort').onchange=draw;
+const d=$('#d'),show=h=>{d.innerHTML='<form method="dialog"><button>Close</button></form>'+h;d.open||d.showModal()};
+function open_(i){const p=P[i];show(`<h3>${p[0]}</h3><img id="big" src="images/${p[3]}" alt="${p[0]}"><div class="row">${[p[3],p[4]].map((f,n)=>`<button onclick="$('#big').src='images/${f}'">Photo ${n+1}</button>`).join('')}${p[5]?`<button onclick="view3d('${p[5]}')">3D preview</button>`:''}</div><p>$${p[1]} in ${p[2]}</p><button class="go" onclick="add(${i});this.textContent='Added to cart'">Add to cart</button> <button onclick="wish(${i});this.textContent=S.wish[${i}]?'Saved':'Removed'">Wishlist</button>`)}
+function qty(i,n){S.cart[i]+=n;if(S.cart[i]<1)delete S.cart[i];save();list('cart')}
+function list(k){const c=k=='cart',ids=Object.keys(S[k]);let t=0;
+show(`<h3>${c?'Your cart':'Wishlist'}</h3>`+(ids.map(i=>{t+=P[i][1]*S[k][i];return`<p>${P[i][0]}, $${P[i][1]} ${c?`<button onclick="qty(${i},-1)">−</button> ${S[k][i]} <button onclick="qty(${i},1)">+</button>`:`<button onclick="add(${i});wish(${i});list('wish')">Move to cart</button>`}</p>`}).join('')||'<p>Nothing here yet. Add something from the showroom.</p>')+(c&&ids.length?`<p>Subtotal: $${t}</p><button class="go" onclick="checkout(${t})">Checkout</button>`:''))}
+function checkout(t){show(`<h3>Delivery details</h3><form onsubmit="review(event,${t})" class="row"><input required placeholder="Full name"><input required type="email" placeholder="Email"><input required placeholder="Address"><input required placeholder="City"><input required placeholder="Country"><button class="go">Review order</button></form>`)}
+function review(e,t){e.preventDefault();show(`<h3>Order summary</h3><p>Total before shipping and tax: $${t}</p><p>No order has been placed and nothing has been charged. A payment provider and server must be connected first.</p>`)}
+save();draw();
+
+function model(type){const g=new THREE.Group(),M=(c,r=.3)=>new THREE.MeshStandardMaterial({color:c,metalness:.7,roughness:r}),dark=M(0x1b2233),silver=M(0xc7cfdd,.2),blue=M(0x2f6bff);g.parts=[];
+const add=(geo,m,x=0,y=0,z=0,ex=[0,0,0],rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.userData={p:o.position.clone(),e:new THREE.Vector3(...ex)};g.add(o);g.parts.push(o)};
+const C=(r,h)=>new THREE.CylinderGeometry(r,r,h,48),T=(r,t,a)=>new THREE.TorusGeometry(r,t,20,64,a),B=(x,y,z)=>new THREE.BoxGeometry(x,y,z),H=Math.PI/2;
+if(type=='headphones'){add(T(1.2,.11,Math.PI),silver,0,0,0,[0,.8,0]);for(const s of[-1,1]){add(C(.55,.35),dark,s*1.2,-.2,0,[s*.7,0,0],0,0,H);add(T(.4,.15),M(0x0a0d14,.9),s*.95,-.2,0,[-s*.1,-.7,0],0,H);add(C(.32,.08),blue,s*1.2,-.2,0,[s*1.3,0,0],0,0,H)}}
+if(type=='phone'){add(B(1.2,2.4,.14),silver);add(B(1.08,2.28,.02),M(0x14316f,.1),0,0,.08);add(C(.16,.1),dark,-.3,.85,-.1,[0,0,0],H)}
+if(type=='watch'){add(C(.8,.3),silver,0,0,0,[0,0,0],H);add(C(.68,.04),dark,0,0,.17,[0,0,0],H);add(B(.05,.5,.03),blue,0,.2,.22);for(const s of[-1,1])add(B(.75,.9,.14),dark,0,s*1.15,-.05)}
+if(type=='camera'){add(B(2.2,1.3,.7),dark);add(B(.8,.35,.6),dark,0,.8,0);add(C(.6,.6),silver,0,0,.6,[0,0,0],H);add(C(.42,.1),M(0x14316f,.05),0,0,.95,[0,0,0],H)}
+return g}
+function scene(canvas){const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,1,.1,100);c.position.z=8;s.add(new THREE.HemisphereLight(0xffffff,0x1a2140,1.1));for(const[col,x]of[[0xffffff,4],[0x2f6bff,-5]]){const l=new THREE.DirectionalLight(col,1.6);l.position.set(x,3,4);s.add(l)}
+return{s,c,r,draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!=Math.floor(w*r.getPixelRatio())){r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()}r.render(s,c)}}}
+function drag(el,f){let x=null;el.onpointerdown=e=>{x=e.clientX;el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(x!=null){f(e.clientX-x);x=e.clientX}};el.onpointerup=el.onpointercancel=()=>x=null}
+let V;
+function view3d(type){show('<h3>3D preview</h3><canvas id="view"></canvas><p>Stylised model, not the exact product. Drag to rotate.</p><div class="row"><button id="zi">Zoom in</button><button id="zo">Zoom out</button><button id="rs">Reset view</button></div>');
+if(!window.THREE){$('#view').replaceWith('3D needs an internet connection.');return}
+if(V){V.stop=true;V.r.dispose()}const v=V=scene($('#view')),m=model(type);v.s.add(m);drag($('#view'),dx=>m.rotation.y+=dx*.01);
+$('#zi').onclick=()=>v.c.position.z=Math.max(4,v.c.position.z-1);$('#zo').onclick=()=>v.c.position.z=Math.min(12,v.c.position.z+1);$('#rs').onclick=()=>{v.c.position.z=8;m.rotation.set(0,0,0)};
+(function f(){if(v.stop||!d.open)return;v.draw();requestAnimationFrame(f)})()}
+try{const v=scene($('#stage')),hero=model('headphones'),others=['phone','watch','camera'].map(model),st={focus:0,open:0},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;v.s.add(hero,...others);let spin=-.4;drag($('#stage'),dx=>spin+=dx*.01);let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5);
+if(window.gsap){gsap.registerPlugin(ScrollTrigger);const tl=gsap.timeline({scrollTrigger:{trigger:'#story',start:'top top',end:'bottom bottom',scrub:calm?true:1}});tl.to(st,{focus:1,duration:1}).to(st,{open:1,duration:1}).to(st,{open:0,duration:1})}
+(function f(t){requestAnimationFrame(f);if(scrollY>$('#story').offsetHeight||d.open)return;const m=innerWidth<700,time=calm?0:t/1000||0,x=m?0:1.7;
+hero.position.set(x,(m?1.2:0)+Math.sin(time)*.08,st.focus);hero.scale.setScalar(m?.7:1);hero.rotation.y=spin+st.focus*.9;
+for(const o of hero.parts)o.position.copy(o.userData.p).addScaledVector(o.userData.e,st.open);
+others.forEach((o,i)=>{const[px,py]=m?[[-1.3,2.6],[1.3,2.5],[1.3,.1]][i]:[[.1,1.8],[3.9,1.5],[3.5,-1.8]][i];o.position.set(px+st.focus*(px-x)*3,py+Math.sin(time+i*2)*.15,-2);o.scale.setScalar(m?.35:.65);o.rotation.y=time*.3+i});
+v.c.position.x=calm?0:mx*.5;v.draw()})()}catch(e){$('#stage').remove()}
+</script></body></html>

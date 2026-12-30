@@ -1,0 +1,48 @@
+0 of 45 products have a 3D model.
+
+Missing (these show the product photo instead):
+  public/models/realme-c21y.glb                     realme C21Y
+  public/models/red-wireless-headphones.glb         Red wireless headphones
+  public/models/lenovo-laptop.glb                   Lenovo laptop
+  public/models/blue-analogue-watch.glb             Blue analogue watch
+  public/models/canon-eos-3000d.glb                 Canon EOS 3000D
+  public/models/samsung-double-door-fridge.glb      Samsung double-door fridge
+  public/models/dell-wired-mouse.glb                Dell wired mouse
+  public/models/smart-television.glb                Smart television
+  public/models/tan-crossbody-bag.glb               Tan crossbody bag
+  public/models/black-over-ear-headphones.glb       Black over-ear headphones
+  public/models/oneplus-phone-marble.glb            OnePlus phone, marble blue
+  public/models/curved-screen-phone.glb             Curved-screen phone, black
+  public/models/midnight-blue-phone.glb             Tall-screen phone, midnight blue
+  public/models/oneplus-phone-blue.glb              OnePlus phone, sky blue
+  public/models/steel-bracelet-watch.glb            Steel bracelet watch
+  public/models/black-day-date-watch.glb            Black day-date watch
+  public/models/black-minimal-watch.glb             Black minimal watch
+  public/models/black-leather-watch.glb             Black leather-strap watch
+  public/models/mixer-grinder.glb                   Mixer grinder with three jars
+  public/models/washing-machine.glb                 Twin-tub washing machine
+  public/models/grey-red-trainers.glb               Grey and red trainers
+  public/models/blue-running-shoes.glb              Blue running shoes
+  public/models/red-running-shoes.glb               Red running shoes
+  public/models/black-heels.glb                     Black heels
+  public/models/black-sport-shoes.glb               Black sport shoes
+  public/models/black-polo-shirt.glb                Black polo shirt
+  public/models/sage-green-shirt.glb                Sage green shirt
+  public/models/maroon-print-tshirt.glb             Maroon print T-shirt
+  public/models/grey-tweed-blazer.glb               Grey tweed blazer
+  public/models/tan-overshirt.glb                   Tan overshirt
+  public/models/yellow-heart-top.glb                Yellow heart-print top
+  public/models/leaf-print-dress.glb                Leaf-print dress
+  public/models/mint-co-ord-set.glb                 Mint co-ord set
+  public/models/maroon-gold-saree.glb               Maroon and gold saree
+  public/models/wide-leg-jeans.glb                  Wide-leg jeans
+  public/models/abstract-summer-shirt.glb           Abstract summer shirt
+  public/models/tropical-summer-shirt.glb           Tropical summer shirt
+  public/models/navy-floral-shirt.glb               Navy floral shirt
+  public/models/grey-belted-shorts.glb              Grey belted shorts
+  public/models/floral-summer-dress.glb             Floral summer dress
+  public/models/navy-sport-hoodie.glb               Navy sport hoodie
+  public/models/colour-block-hoodie.glb             Colour-block hoodie
+  public/models/striped-panel-hoodie.glb            Grey and sand hoodie
+  public/models/green-fleece-jacket.glb             Green fleece jacket
+  public/models/teal-bomber-jacket.glb              Teal bomber jacket

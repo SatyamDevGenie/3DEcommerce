@@ -1,0 +1,12 @@
+const I = ({ children, fill = 'none' }) => <svg width="20" height="20" viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+export const Back = () => <I><path d="M19 12H5m6-6-6 6 6 6" /></I>;
+export const Search = () => <I><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></I>;
+export const Heart = ({ on }) => <I fill={on ? 'currentColor' : 'none'}><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" /></I>;
+export const Bag = () => <I><path d="M5 8h14l-1 12H6L5 8Zm4 0V7a3 3 0 0 1 6 0v1" /></I>;
+export const Grid = () => <I><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></I>;
+export const Cube = () => <I><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Zm0 9 8-4.500M12 12v9m0-9L4 7.500" /></I>;
+export const Close = () => <I><path d="m6 6 12 12M18 6 6 18" /></I>;
+export const Plus = () => <I><path d="M12 5v14M5 12h14" /></I>;
+export const Minus = () => <I><path d="M5 12h14" /></I>;
+export const Layers = () => <I><path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4M4 16l8 4 8-4" /></I>;
+export const Tick = () => <I><path d="m5 12.500 4.500 4.500L19 7.500" /></I>;
