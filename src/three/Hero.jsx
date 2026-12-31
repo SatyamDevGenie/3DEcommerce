@@ -5,7 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { PRODUCTS } from '../data';
 import { useStore } from '../store';
 import { SLOT, isTall } from './layout';
-import { hero, shop } from './rig';
+import { bag, hero, shop } from './rig';
+import ShopBag from './ShopBag';
 import { ModelOr, hasModel, ratio, usePhoto } from './Products';
 import Headphones from './Headphones';
 import { canvasTexture } from './textures';
@@ -43,7 +44,7 @@ function Photos({ p }) {
 const v = new THREE.Vector3(), from = new THREE.Vector3(), q = new THREE.Quaternion(), q0 = new THREE.Quaternion(), e = new THREE.Euler();
 
 function Open({ p }) {
-  const root = useRef(), photos = useRef(), model = useRef(), dim = useRef(), dimMat = useRef();
+  const root = useRef(), photos = useRef(), model = useRef(), dim = useRef(), dimMat = useRef(), sack = useRef();
   const slot = SLOT[p.id], solid = hasModel(p);
   hero.solid = solid;
   const veil = useRef(0);
@@ -74,6 +75,19 @@ function Open({ p }) {
     q.copy(camera.quaternion); g.quaternion.slerpQuaternions(q0, q, hero.p);
     g.quaternion.multiply(q.setFromEuler(e.set(hero.pitch, hero.shown, 0)));
     g.scale.setScalar(THREE.MathUtils.lerp(1, k, hero.p));
+    // the shopping bag stands low in the free area; an added product shrinks, rises over it and drops in
+    const show = Math.max(0, bag.show), sk = sack.current, bs = ((tall ? 0.24 : 0.36) * H) / 0.42, by = (tall ? -0.06 : -0.4) * H;
+    sk.visible = show > 0.001;
+    if (sk.visible) {
+      sk.position.set(cx * W, by - (1 - show) * H * 0.9, -DIST + 0.12).applyMatrix4(camera.matrixWorld);
+      sk.quaternion.copy(camera.quaternion).multiply(q.setFromEuler(e.set(0.1, -0.35, 0))); sk.scale.setScalar(bs);
+    }
+    if (bag.drop > 0 || bag.pop < 1) {
+      const d = bag.drop, small = (bs * 0.26) / Math.max(box[0], box[1] * 0.8), up = by + bs * 0.62, inside = by + bs * 0.2;
+      const y = d < 0.5 ? THREE.MathUtils.lerp(cy * H, up, d * 2) : THREE.MathUtils.lerp(up, inside, d * 2 - 1);
+      if (d > 0) { g.position.copy(v.set(cx * W, y, -DIST + 0.1 * Math.min(1, d * 2)).applyMatrix4(camera.matrixWorld)); g.scale.setScalar(THREE.MathUtils.lerp(k, Math.min(k, small), Math.min(1, d * 2))); }
+      else g.scale.setScalar(Math.max(0.001, k * bag.pop));
+    }
     const out = 1 - hero.model;
     photos.current.scale.setScalar(Math.max(0.001, out)); photos.current.visible = out > 0.01;
     if (model.current) { model.current.scale.setScalar(Math.max(0.001, hero.model)); model.current.visible = hero.model > 0.01; }
@@ -89,6 +103,7 @@ function Open({ p }) {
   return (
     <>
       <mesh ref={dim} geometry={plane} renderOrder={5} raycast={() => null} layers={1}><meshBasicMaterial ref={dimMat} map={dimMap()} transparent opacity={0} depthWrite={false} toneMapped={false} /></mesh>
+      <group ref={sack} visible={false}><ShopBag /></group>
       <group ref={root}>
         <group ref={photos}>{solid ? <group position-y={-p.size / 2}><ModelOr p={p}><group position-y={p.size / 2}><Photos p={p} /></group></ModelOr></group> : <Photos p={p} />}</group>
         {p.explode && seen.current && <group ref={model}><Headphones color={p.explode} /></group>}

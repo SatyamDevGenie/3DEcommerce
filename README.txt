@@ -1,4 +1,4 @@
-NEXORA demo
+Proxera Mall demo
 
 1. Unzip the whole folder.
 2. Double-click index.html (Chrome or Edge).

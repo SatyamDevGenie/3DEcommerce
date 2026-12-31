@@ -1,9 +1,11 @@
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Environment, Lightformer } from '@react-three/drei';
-import { ZONES } from '../data';
+import { ROOMS, ZONES } from '../data';
+import { cam } from './rig';
 import Floor from './Floor';
-import { D, GLASS_W, H, SPOT, W } from './layout';
+import { D, GLASS_W, H, ROOM, ROOM_AT, SPOT, W } from './layout';
 import { glowTexture, signTexture, slatTexture, washTexture } from './textures';
 
 export const WARM = '#ffd49a';
@@ -18,12 +20,24 @@ export const Glow = ({ size, color = WARM, opacity = 0.5, map = glowTexture(), .
 const Strip = ({ size, ...p }) => <mesh {...p} raycast={() => null}><boxGeometry args={size} /><meshBasicMaterial color="#ffe0ae" toneMapped={false} /></mesh>;
 const Box = ({ size, color = DARK, rough = 0.7, metal = 0, ...p }) => <mesh {...p}><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={rough} metalness={metal} /></mesh>;
 
+// One lamp that goes where the visitor is: over the doors outside, or in the side room they are visiting.
+function FollowLight() {
+  const ref = useRef(), step = THREE.MathUtils.smoothstep;
+  useFrame(() => {
+    const l = ref.current, out = step(cam.z, -1, 3), room = step(Math.abs(cam.x), 4, 9);
+    if (room > 0) l.position.set(Math.sign(cam.x) * 13.4, 3.5, ROOM.z); else l.position.set(0, 4, 5);
+    l.intensity = Math.max(out * 34, room * 24);
+  });
+  return <pointLight ref={ref} color="#ffe3bd" intensity={34} distance={13} decay={1.6} position={[0, 4, 5]} />;
+}
+
 export function Lights() {
   return (
     <>
+      <FollowLight />
       <hemisphereLight args={['#ffe9cf', '#3a2c22', 1.15]} />
       <pointLight position={[0, 4.6, -7]} color="#ffdcae" intensity={46} distance={17} decay={1.7} />
-      <pointLight position={[0, 4.6, -18]} color="#ffdcae" intensity={52} distance={18} decay={1.7} />
+      <pointLight position={[0, 4.6, -19]} color="#ffdcae" intensity={58} distance={20} decay={1.7} />
       <Environment resolution={128} frames={1}>
         <color attach="background" args={['#17110c']} />
         <Lightformer form="ring" intensity={5} color="#ffd9a6" position={[0, 6, -3]} scale={5} rotation-x={Math.PI / 2} />
@@ -73,7 +87,7 @@ function Chandelier({ z, lift = 0 }) {
 
 function Downlights() {
   const ref = useRef();
-  const pts = useMemo(() => [-3, -8.5, -13, -17.5, -23].flatMap(z => [-6.6, -3.4, 3.4, 6.6].map(x => [x, z])), []);
+  const pts = useMemo(() => [-3, -8.5, -13, -17.5, -23, -27.5].flatMap(z => [-6.6, -3.4, 3.4, 6.6].map(x => [x, z])), []);
   useLayoutEffect(() => {
     const m = new THREE.Matrix4().makeRotationX(Math.PI / 2);
     pts.forEach(([x, z], i) => { m.setPosition(x, H - 0.02, z); ref.current.setMatrixAt(i, m); });
@@ -115,6 +129,36 @@ function ZoneSet({ zone, onZone }) {
 
 const Wall = ({ args, color = WALL, ...p }) => <mesh {...p} raycast={() => null}><planeGeometry args={args} /><meshStandardMaterial color={color} roughness={0.92} /></mesh>;
 
+// A long wall with the doorway to its side room.
+function DoorWall({ room, onZone }) {
+  const { side, x, rotY } = ROOM_AT[room.id], a = ROOM.z + ROOM.door / 2, b = ROOM.z - ROOM.door / 2, over = H - ROOM.doorH;
+  const go = e => { if (e.delta > 8) return; e.stopPropagation(); onZone(room.id); };
+  const point = v => e => { e.stopPropagation(); document.body.style.cursor = v; };
+  const hit = { onClick: go, onPointerOver: point('pointer'), onPointerOut: point('') };
+  const sign = signTexture(room.label, { bg: '#0b0908', size: 84, h: 230 });
+  return (
+    <>
+      <Wall args={[-a, H]} position={[x, H / 2, a / 2]} rotation-y={rotY} />
+      <Wall args={[D + b, H]} position={[x, H / 2, (b - D) / 2]} rotation-y={rotY} />
+      <Wall args={[ROOM.door, over]} position={[x, H - over / 2, ROOM.z]} rotation-y={rotY} />
+      <group position={[x, 0, ROOM.z]} rotation-y={rotY}>
+        {[-1, 1].map(k => <Box key={k} size={[0.14, ROOM.doorH, 0.3]} position={[k * (ROOM.door / 2 + 0.02), ROOM.doorH / 2, 0]} color="#9a7340" metal={0.9} rough={0.34} />)}
+        <Box size={[ROOM.door + 0.18, 0.14, 0.3]} position={[0, ROOM.doorH + 0.02, 0]} color="#9a7340" metal={0.9} rough={0.34} />
+        <Strip size={[ROOM.door + 0.3, 0.035, 0.05]} position={[0, ROOM.doorH + 0.14, 0.14]} />
+        <Glow map={washTexture()} size={[4.6, 2.4]} position={[0, 4.3, 0.02]} opacity={0.35} color="#ffbd78" />
+        <mesh position={[0, 4.05, 0.03]} {...hit}><planeGeometry args={[5, 1.25]} /><meshBasicMaterial map={signTexture(room.label, { glow: 26, sub: room.line, size: 88 })} transparent depthWrite={false} toneMapped={false} /></mesh>
+        <mesh position={[0, ROOM.doorH / 2, 0]} {...hit}><planeGeometry args={[ROOM.door, ROOM.doorH]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+      </group>
+      {/* hanging sign that can be read from the entrance */}
+      <group position={[side * 7.5, 3.75, ROOM.z + 2.3]}>
+        <Box size={[2.6, 0.58, 0.07]} color="#0b0908" {...hit} />
+        <mesh position-z={0.037} raycast={() => null}><planeGeometry args={[2.6, 0.58]} /><meshBasicMaterial map={sign} toneMapped={false} /></mesh>
+        {[-1, 1].map(k => <mesh layers={1} key={k} position={[k, (H - 3.75) / 2 + 0.28, 0]} raycast={() => null}><cylinderGeometry args={[0.008, 0.008, H - 3.75 - 0.56, 4]} /><meshBasicMaterial color="#6b5a45" /></mesh>)}
+      </group>
+    </>
+  );
+}
+
 export default memo(function Room({ low, onZone }) {
   const all = useRef();
   // nothing in here moves, so skip the per-frame position maths
@@ -122,8 +166,7 @@ export default memo(function Room({ low, onZone }) {
   return (
     <group ref={all}>
       <Floor low={low} />
-      <Wall args={[D, H]} position={[-W, H / 2, -D / 2]} rotation-y={Math.PI / 2} />
-      <Wall args={[D, H]} position={[W, H / 2, -D / 2]} rotation-y={-Math.PI / 2} />
+      {ROOMS.map(r => <DoorWall key={r.id} room={r} onZone={onZone} />)}
       <Wall args={[W * 2, H]} position={[0, H / 2, -D]} />
       <Wall args={[W * 2, D]} position={[0, H, -D / 2]} rotation-x={Math.PI / 2} color="#2b221b" />
       {[-1, 1].map(s => <Strip key={s} size={[0.05, 0.05, D - 0.6]} position={[s * (W - 0.6), H - 0.03, -D / 2]} />)}
@@ -136,4 +179,4 @@ export default memo(function Room({ low, onZone }) {
     </group>
   );
 });
-export { Box, Strip, GLASS_W };
+export { Box, Strip, Wall, GLASS_W };

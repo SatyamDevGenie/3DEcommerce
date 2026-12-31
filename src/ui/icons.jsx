@@ -9,4 +9,6 @@ export const Close = () => <I><path d="m6 6 12 12M18 6 6 18" /></I>;
 export const Plus = () => <I><path d="M12 5v14M5 12h14" /></I>;
 export const Minus = () => <I><path d="M5 12h14" /></I>;
 export const Layers = () => <I><path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4M4 16l8 4 8-4" /></I>;
+export const Hanger = () => <I><path d="M9.800 6.500a2.200 2.200 0 1 1 3.300 1.900c-.7.4-1.100.9-1.100 1.600v.8l8.300 5.300c1.300.9.7 2.900-.9 2.900H4.600c-1.600 0-2.200-2-.9-2.900l8.300-5.300" /></I>;
+export const Turn = () => <I><path d="M4 12a8 8 0 0 1 14-5.300L20 9m0-5v5h-5M20 12a8 8 0 0 1-14 5.300L4 15m0 5v-5h5" /></I>;
 export const Tick = () => <I><path d="m5 12.500 4.500 4.500L19 7.500" /></I>;

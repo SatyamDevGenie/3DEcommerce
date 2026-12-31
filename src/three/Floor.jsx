@@ -56,5 +56,5 @@ export default function Floor({ low }) {
     gl.setRenderTarget(target); gl.clear(); gl.render(scene, eye); gl.setRenderTarget(null);
     mesh.current.visible = true;
   });
-  return <mesh ref={mesh} material={material} rotation-x={-Math.PI / 2} position={[0, 0, -4]} raycast={() => null}><planeGeometry args={[60, 50]} /></mesh>;
+  return <mesh ref={mesh} material={material} rotation-x={-Math.PI / 2} position={[0, 0, -7]} raycast={() => null}><planeGeometry args={[60, 56]} /></mesh>;
 }

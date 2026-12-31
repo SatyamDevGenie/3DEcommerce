@@ -23,9 +23,9 @@ export default function ListView({ onOpen }) {
         <li key={p.id}>
           <button className="photo" onClick={() => onOpen(p.id)} aria-label={`View ${p.name}`}><img src={photoUrl(p)} alt="" loading="lazy" /></button>
           <h3>{p.name}</h3><p>{money(p.price)}</p>
-          <button className="plain" onClick={() => add(p.id)} aria-label={`Add ${p.name} to cart`}>Add to Cart</button>
+          <button className="plain" onClick={() => add(p.id)} aria-label={`Add ${p.name} to bag`}>Add to Bag</button>
         </li>))}</ul>
-      <footer>NEXORA demo store. Prices are sample values and payments aren’t connected.</footer>
+      <footer>Proxera Mall demo store. Prices are sample values and payments aren’t connected.</footer>
     </motion.main>
   );
 }

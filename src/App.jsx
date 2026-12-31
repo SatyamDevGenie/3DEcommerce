@@ -1,10 +1,12 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { PRODUCTS, ZONES, byZone, money } from './data';
+import { PRODUCTS, ROOMS, ZONES, byZone, money } from './data';
+import { WEARABLES } from './wear';
 import { count, useStore } from './store';
 import * as rig from './three/rig';
 import Drawer, { photoUrl } from './ui/Drawer';
 import Info from './ui/Info';
+import { DeskPanel, FittingPanel } from './ui/RoomPanels';
 import ListView from './ui/ListView';
 import * as Icon from './ui/icons';
 
@@ -47,7 +49,7 @@ const rise = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, ex
 function Loader({ progress }) {
   return (
     <motion.div className="loader" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
-      <p className="mark">NEXORA</p>
+      <p className="mark">PROXERA MALL</p>
       <div className="track" role="progressbar" aria-label="Loading the store" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><i style={{ transform: `scaleX(${progress})` }} /></div>
       <p>Loading the store, {Math.round(progress * 100)}%</p>
       <button className="plain" onClick={() => set({ list: true })}>View as a product list</button>
@@ -60,12 +62,12 @@ function Header({ list, place, no3d, product }) {
   const back = () => { if (list) { set({ list: false }); if (place === 'outside') return; } rig.goHome(); };
   return (
     <header className="top">
-      {(list ? !no3d : place === 'inside') ? <button className="pill back" onClick={back}><Icon.Back /><span>Back to store</span></button> : <span className="word">{list && 'NEXORA'}</span>}
+      {(list ? !no3d : place === 'inside') ? <button className="pill back" onClick={back}><Icon.Back /><span>Back to store</span></button> : <span className="word">{list && 'PROXERA MALL'}</span>}
       <div className="pill tools">
         {!no3d && <button className="icon" aria-label={list ? 'View the 3D store' : 'View as a product list'} title={list ? '3D store' : 'Product list'} onClick={() => { if (product != null) rig.closeProduct(); set({ list: !list }); }}>{list ? <Icon.Cube /> : <Icon.Grid />}</button>}
         <button className="icon" aria-label="Search products" title="Search" onClick={panel('search')}><Icon.Search /></button>
         <button className="icon" aria-label={`Wishlist, ${wish} saved`} title="Wishlist" onClick={panel('wish')}><Icon.Heart />{wish > 0 && <b>{wish}</b>}</button>
-        <button className="icon" aria-label={`Cart, ${cart} items`} title="Cart" onClick={panel('cart')}><Icon.Bag />{cart > 0 && <motion.b key={cart} initial={{ scale: 1.7 }} animate={{ scale: 1 }}>{cart}</motion.b>}</button>
+        <button className="icon" aria-label={`Shopping bag, ${cart} items`} title="Shopping bag" onClick={panel('cart')}><Icon.Bag />{cart > 0 && <motion.b key={cart} initial={{ scale: 1.7 }} animate={{ scale: 1 }}>{cart}</motion.b>}</button>
       </div>
     </header>
   );
@@ -79,14 +81,14 @@ function ZoneNav({ zone }) {
   }, [zone]);
   return (
     <motion.nav ref={ref} className="zones" aria-label="Store zones" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }}>
-      {ZONES.map(z => <button key={z.id} aria-current={z.id === zone ? 'true' : undefined} onClick={() => rig.goZone(z.id)}>{z.label}</button>)}
+      {[...ZONES, ...ROOMS].map(z => <button key={z.id} aria-current={z.id === zone ? 'true' : undefined} onClick={() => rig.goZone(z.id)}>{z.label}</button>)}
     </motion.nav>
   );
 }
 
-const Shelf = ({ zone }) => (
-  <motion.div key={zone} className="shelf" {...rise}>
-    {byZone(zone).map(p => <button key={p.id} onClick={() => rig.openProduct(p.id)}><i><img src={photoUrl(p)} alt="" /></i><span>{p.name}<small>{money(p.price)}</small></span></button>)}
+const Shelf = ({ zone, trying }) => (
+  <motion.div key={zone} className={zone === 'fitting' ? 'shelf rail' : 'shelf'} {...rise}>
+    {(zone === 'fitting' ? WEARABLES : byZone(zone)).map(p => <button key={p.id} aria-pressed={zone === 'fitting' ? p.id === trying : undefined} onClick={() => (zone === 'fitting' ? rig.tryOn : rig.openProduct)(p.id)}><i><img src={photoUrl(p)} alt="" /></i><span>{p.name}<small>{money(p.price)}</small></span></button>)}
   </motion.div>
 );
 
@@ -109,7 +111,7 @@ function ProductPanel({ p, inside, photo }) {
 }
 
 export default function App() {
-  const { ready, progress = 0.05, place, zone, product, photo, inside, list, no3d, panel, toast } = useStore();
+  const { ready, progress = 0.05, place, zone, product, photo, inside, list, no3d, panel, toast, trying } = useStore();
   const [fonts, setFonts] = useState(false), [used3d, setUsed3d] = useState(!list), stage = useRef();
   useGestures(stage);
   useEffect(() => { if (!list) setUsed3d(true); }, [list]);
@@ -133,15 +135,17 @@ export default function App() {
       <AnimatePresence>
         {!list && ready && place === 'outside' && (
           <motion.div key="door" className="door" {...rise}>
-            <h1 className="sr">NEXORA, a walk-in 3D store</h1>
+            <h1 className="sr">Proxera Mall, a walk-in 3D store</h1>
             <motion.button whileTap={{ scale: 0.96 }} className="go" onClick={rig.enter}>Enter Store</motion.button>
-            <p>Seven zones, {PRODUCTS.length} products</p>
+            <p>{PRODUCTS.length} products, fitting rooms and a pay desk</p>
           </motion.div>
         )}
         {!list && place === 'entering' && <motion.button key="skip" className="pill skip" {...rise} onClick={rig.skip}>Skip</motion.button>}
         {inStore && product == null && <ZoneNav key="nav" zone={zone} />}
-        {inStore && product == null && zone && <Shelf key={'shelf' + zone} zone={zone} />}
-        {inStore && product == null && !zone && <motion.p key="hint" className="hint" {...rise}>Choose a zone, or drag to look around</motion.p>}
+        {inStore && product == null && zone && zone !== 'desk' && <Shelf key={'shelf' + zone} zone={zone} trying={trying} />}
+        {inStore && product == null && zone === 'fitting' && <FittingPanel key="fitting" />}
+        {inStore && product == null && zone === 'desk' && <DeskPanel key="desk" />}
+        {inStore && product == null && !zone && <motion.p key="hint" className="hint" {...rise}>Choose a zone or room, or drag to look around</motion.p>}
       </AnimatePresence>
       <AnimatePresence>{inStore && product != null && <ProductPanel key={product} p={PRODUCTS[product]} inside={inside} photo={photo} />}</AnimatePresence>
       <AnimatePresence>{panel != null && <Drawer key="drawer" panel={panel} onOpen={open} onClose={() => set({ panel: null })} />}</AnimatePresence>

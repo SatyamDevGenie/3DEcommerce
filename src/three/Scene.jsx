@@ -6,9 +6,10 @@ import { useStore } from '../store';
 import Room, { Lights } from './Room';
 import Products from './Products';
 import Entrance from './Entrance';
+import SideRooms from './SideRooms';
 import Hero from './Hero';
 import { fovFor } from './layout';
-import { cam, goZone, hero, look, openProduct, resize, shop } from './rig';
+import { bag, cam, goZone, hero, look, openProduct, resize, shop } from './rig';
 
 const set = useStore.setState;
 THREE.DefaultLoadingManager.onProgress = (_, n, total) => { if (!useStore.getState().ready) set({ progress: 0.25 + 0.65 * (n / total) }); };
@@ -25,7 +26,7 @@ function Rig() {
     camera.position.set(cam.x, cam.y, cam.z);
     camera.rotation.set(cam.pitch + look.pitch, cam.yaw + look.yaw, 0);
     // studio light for models, shining from above the visitor's shoulder
-    const l = studio.current; l.intensity = (hero.solid ? hero.p : hero.model) * 2.6;
+    const l = studio.current; l.intensity = Math.max(hero.solid ? hero.p : hero.model, bag.show) * 2.6;
     l.target.position.copy(camera.position); l.position.set(-1.2, 1.6, 1.4).applyQuaternion(camera.quaternion).add(camera.position); l.target.updateMatrixWorld();
   }, -1);
   return <directionalLight ref={studio} color="#fff3e2" intensity={0} />;
@@ -64,6 +65,7 @@ export default function Scene({ paused, onLost }) {
         <group ref={shop}>
           <Room low={coarse} onZone={goZone} />
           <Entrance />
+          <SideRooms />
           <Products onProduct={openProduct} />
         </group>
         <Hero />

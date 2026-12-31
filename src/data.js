@@ -17,6 +17,12 @@ export const ZONES = [
   { id: 'fashion', label: 'Fashion', line: 'Wear the season' },
 ];
 
+// Rooms off the back of the hall. side: -1 left, 1 right.
+export const ROOMS = [
+  { id: 'fitting', label: 'Fitting Rooms', line: 'Try it on', side: -1 },
+  { id: 'desk', label: 'Pay & Book', line: 'Our manager will help', side: 1 },
+];
+
 const p = (slug, name, price, zone, photos, features, extra = {}) => ({ slug, name, price, zone, photos, features, ...extra });
 
 export const PRODUCTS = [

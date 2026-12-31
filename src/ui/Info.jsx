@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { money, zoneOf } from '../data';
 import { useStore } from '../store';
-import { Heart, Tick } from './icons';
+import * as rig from '../three/rig';
+import { wearOf } from '../wear';
+import { Hanger, Heart, Tick } from './icons';
 
 export default function Info({ p }) {
   const { add, toggleWish } = useStore.getState();
-  const saved = useStore(s => !!s.wish[p.id]), n = useStore(s => s.cart[p.id] || 0);
+  const list = useStore(s => s.list), saved = useStore(s => !!s.wish[p.id]), n = useStore(s => s.cart[p.id] || 0);
   const [done, setDone] = useState(0);
   useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(0), 1600); return () => clearTimeout(t); }, [done]);
   return (
@@ -17,10 +19,11 @@ export default function Info({ p }) {
       <p className="price">{money(p.price)}</p>
       <ul>{p.features.map(f => <li key={f}><Tick />{f}</li>)}</ul>
       <div className="buy">
-        <motion.button whileTap={{ scale: 0.96 }} className="go" onClick={() => { add(p.id); setDone(Date.now()); }}>{done ? 'Added to cart' : 'Add to Cart'}</motion.button>
+        <motion.button whileTap={{ scale: 0.96 }} className="go" onClick={() => { add(p.id); setDone(Date.now()); }}>{done ? 'Added to bag' : 'Add to Bag'}</motion.button>
         <button className="icon" aria-pressed={saved} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => toggleWish(p.id)}><Heart on={saved} /></button>
       </div>
-      {n > 0 && <p className="note">{n} in your cart</p>}
+      {!list && wearOf(p) && <button className="plain wide try" onClick={() => rig.tryOn(p.id)}><Hanger />Try it on</button>}
+      {n > 0 && <p className="note">{n} in your shopping bag</p>}
     </div>
   );
 }
